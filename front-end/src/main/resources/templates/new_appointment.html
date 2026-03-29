@@ -40,21 +40,12 @@
 </div>
 <script>
     async function loadPatientsOptions() {
-        const token = localStorage.getItem('jwtToken');
-        if (!token) {
-            window.location.href = '/login';
-            return;
-        }
-
         try {
             console.log('-> Frontend: GET /api/patients (for options)');
-            const response = await fetch('/api/patients', {
-                headers: { 'Authorization': 'Bearer ' + token }
-            });
+            const response = await fetch('/api/patients', { credentials: 'include' });
             console.log('<- Frontend: GET /api/patients (for options) status=' + response.status);
 
             if (!response.ok) {
-                localStorage.removeItem('jwtToken');
                 window.location.href = '/login';
                 return;
             }
@@ -76,8 +67,6 @@
 
     document.getElementById('appointmentForm').addEventListener('submit', async function(event) {
         event.preventDefault();
-        const token = localStorage.getItem('jwtToken');
-        if (!token) { window.location.href = '/login'; return; }
 
         const body = {
             patientId: parseInt(document.getElementById('patientId').value, 10),
@@ -91,16 +80,15 @@
             console.log('-> Frontend: POST /api/appointments body=', body);
             const response = await fetch('/api/appointments', {
                 method: 'POST',
+                credentials: 'include',
                 headers: {
                     'Content-Type': 'application/json',
-                    'Authorization': 'Bearer ' + token,
                 },
                 body: JSON.stringify(body)
             });
             console.log('<- Frontend: POST /api/appointments status=' + response.status);
 
             if (response.status === 401 || response.status === 403) {
-                localStorage.removeItem('jwtToken');
                 window.location.href = '/login';
                 return;
             }

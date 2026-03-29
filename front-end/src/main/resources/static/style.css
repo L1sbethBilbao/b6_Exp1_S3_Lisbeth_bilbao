@@ -227,4 +227,13 @@ body {
     border: 1px solid #ddd;
     border-radius: 6px;
   }
-  
+
+  .logout-inline {
+    display: inline-block;
+    margin: 0;
+    vertical-align: middle;
+  }
+
+  .logout-inline button {
+    margin: 0;
+  }

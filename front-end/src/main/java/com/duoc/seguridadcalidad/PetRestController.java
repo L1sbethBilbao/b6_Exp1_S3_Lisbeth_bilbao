@@ -10,10 +10,11 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+
+import jakarta.servlet.http.HttpServletRequest;
 
 import java.util.List;
 import java.util.Map;
@@ -24,9 +25,11 @@ public class PetRestController {
 
     private static final Logger log = LoggerFactory.getLogger(PetRestController.class);
     private final BackendService backendService;
+    private final SessionJwtSupport sessionJwtSupport;
 
-    public PetRestController(BackendService backendService) {
+    public PetRestController(BackendService backendService, SessionJwtSupport sessionJwtSupport) {
         this.backendService = backendService;
+        this.sessionJwtSupport = sessionJwtSupport;
     }
 
     @GetMapping
@@ -58,16 +61,16 @@ public class PetRestController {
 
     @PostMapping
     public ResponseEntity<Map<String, Object>> create(
-            @RequestHeader(value = "Authorization", required = false) String authorizationHeader,
+            HttpServletRequest request,
             @RequestBody Map<String, Object> pet
     ) {
-        log.debug("POST /api/pets Authorization={} payload={}", authorizationHeader, pet);
-        if (authorizationHeader == null || !authorizationHeader.startsWith("Bearer ")) {
-            log.warn("POST /api/pets missing or invalid Authorization header");
+        String token = sessionJwtSupport.resolveToken(request);
+        log.debug("POST /api/pets payload={}", pet);
+        if (token == null || token.isEmpty()) {
+            log.warn("POST /api/pets sin JWT en sesión ni header");
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
-        String token = authorizationHeader.substring(7);
         Map<String, Object> saved = backendService.createPet(token, pet);
         return ResponseEntity.status(HttpStatus.CREATED).body(saved);
     }
@@ -75,16 +78,16 @@ public class PetRestController {
     @PutMapping("/{id}")
     public ResponseEntity<Map<String, Object>> update(
             @PathVariable Integer id,
-            @RequestHeader(value = "Authorization", required = false) String authorizationHeader,
+            HttpServletRequest request,
             @RequestBody Map<String, Object> pet
     ) {
-        log.debug("PUT /api/pets/{} Authorization={} payload={}", id, authorizationHeader, pet);
-        if (authorizationHeader == null || !authorizationHeader.startsWith("Bearer ")) {
-            log.warn("PUT /api/pets/{} missing or invalid Authorization header", id);
+        String token = sessionJwtSupport.resolveToken(request);
+        log.debug("PUT /api/pets/{} payload={}", id, pet);
+        if (token == null || token.isEmpty()) {
+            log.warn("PUT /api/pets/{} sin JWT", id);
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
-        String token = authorizationHeader.substring(7);
         Map<String, Object> updated = backendService.updatePet(token, id, pet);
         return ResponseEntity.ok(updated);
     }
@@ -92,15 +95,15 @@ public class PetRestController {
     @DeleteMapping("/{id}")
     public ResponseEntity<Map<String, Object>> delete(
             @PathVariable Integer id,
-            @RequestHeader(value = "Authorization", required = false) String authorizationHeader
+            HttpServletRequest request
     ) {
-        log.debug("DELETE /api/pets/{} Authorization={}", id, authorizationHeader);
-        if (authorizationHeader == null || !authorizationHeader.startsWith("Bearer ")) {
-            log.warn("DELETE /api/pets/{} missing or invalid Authorization header", id);
+        String token = sessionJwtSupport.resolveToken(request);
+        log.debug("DELETE /api/pets/{}", id);
+        if (token == null || token.isEmpty()) {
+            log.warn("DELETE /api/pets/{} sin JWT", id);
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
-        String token = authorizationHeader.substring(7);
         Map<String, Object> deleted = backendService.deletePet(token, id);
         return ResponseEntity.ok(deleted);
     }

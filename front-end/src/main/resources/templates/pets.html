@@ -78,10 +78,6 @@
 <script>
     let currentPets = [];
 
-    function getToken() {
-        return localStorage.getItem('jwtToken');
-    }
-
     function escapeHtml(value) {
         return String(value ?? '')
             .replaceAll('&', '&amp;')
@@ -164,7 +160,7 @@
 
     async function fetchPets(endpoint) {
         showMessage('Cargando mascotas...', false);
-        const response = await fetch(endpoint);
+        const response = await fetch(endpoint, { credentials: 'include' });
         if (!response.ok) {
             throw new Error('No se pudieron obtener mascotas (' + response.status + ')');
         }
@@ -209,12 +205,6 @@
     }
 
     async function markAsAdopted(id) {
-        const token = getToken();
-        if (!token) {
-            window.location.href = '/login';
-            return;
-        }
-
         const selectedPet = getPetById(id);
         if (!selectedPet) {
             showMessage('No se encontro la mascota seleccionada.', true);
@@ -226,15 +216,14 @@
         try {
             const response = await fetch('/api/pets/' + id, {
                 method: 'PUT',
+                credentials: 'include',
                 headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': 'Bearer ' + token
+                    'Content-Type': 'application/json'
                 },
                 body: JSON.stringify(payload)
             });
 
             if (response.status === 401 || response.status === 403) {
-                localStorage.removeItem('jwtToken');
                 window.location.href = '/login';
                 return;
             }
@@ -252,12 +241,6 @@
     }
 
     async function markAsUnavailable(id) {
-        const token = getToken();
-        if (!token) {
-            window.location.href = '/login';
-            return;
-        }
-
         const selectedPet = getPetById(id);
         if (!selectedPet) {
             showMessage('No se encontro la mascota seleccionada.', true);
@@ -269,15 +252,14 @@
         try {
             const response = await fetch('/api/pets/' + id, {
                 method: 'PUT',
+                credentials: 'include',
                 headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': 'Bearer ' + token
+                    'Content-Type': 'application/json'
                 },
                 body: JSON.stringify(payload)
             });
 
             if (response.status === 401 || response.status === 403) {
-                localStorage.removeItem('jwtToken');
                 window.location.href = '/login';
                 return;
             }
@@ -295,12 +277,6 @@
     }
 
     async function deletePet(id) {
-        const token = getToken();
-        if (!token) {
-            window.location.href = '/login';
-            return;
-        }
-
         if (!window.confirm('Deseas eliminar esta mascota?')) {
             return;
         }
@@ -308,13 +284,10 @@
         try {
             const response = await fetch('/api/pets/' + id, {
                 method: 'DELETE',
-                headers: {
-                    'Authorization': 'Bearer ' + token
-                }
+                credentials: 'include'
             });
 
             if (response.status === 401 || response.status === 403) {
-                localStorage.removeItem('jwtToken');
                 window.location.href = '/login';
                 return;
             }

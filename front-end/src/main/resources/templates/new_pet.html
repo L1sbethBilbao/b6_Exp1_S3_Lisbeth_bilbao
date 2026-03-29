@@ -89,12 +89,6 @@
     document.getElementById('petForm').addEventListener('submit', async function(event) {
         event.preventDefault();
 
-        const token = localStorage.getItem('jwtToken');
-        if (!token) {
-            window.location.href = '/login';
-            return;
-        }
-
         const photoUrl = document.getElementById('photoUrl').value.trim();
         const body = {
             name: document.getElementById('name').value.trim(),
@@ -110,15 +104,14 @@
         try {
             const response = await fetch('/api/pets', {
                 method: 'POST',
+                credentials: 'include',
                 headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': 'Bearer ' + token
+                    'Content-Type': 'application/json'
                 },
                 body: JSON.stringify(body)
             });
 
             if (response.status === 401 || response.status === 403) {
-                localStorage.removeItem('jwtToken');
                 window.location.href = '/login';
                 return;
             }

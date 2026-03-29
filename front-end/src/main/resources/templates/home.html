@@ -1,48 +1,35 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
     <title>Home - Seguridad y Calidad</title>
     <link rel="stylesheet" th:href="@{/style.css}">
 </head>
 <body>
-    <div class="page-container home-page">
-        <div class="home-header">
-            <h1>Bienvenido</h1>
-            <p th:text="${name}"></p>
-        </div>
-        
-        <div class="home-actions">
-            <!-- Botones controlados por JavaScript -->
-            <a id="btnLogin" th:href="@{/login}" class="btn btn-primary" style="display:none;">Iniciar Sesión</a>
-            
-            <a id="btnPatients" th:href="@{/patients}" class="btn btn-primary" style="display:none;">Ver Pacientes</a>
-            <a id="btnAppointments" th:href="@{/appointments}" class="btn btn-primary" style="display:none;">Ver Citas</a>
-            <a id="btnPets" th:href="@{/pets}" class="btn btn-primary" style="display:none;">Ver Mascotas</a>
-            <button id="btnLogout" class="btn btn-secondary" style="display:none;">Cerrar Sesión</button>
-        </div>
+<div class="page-container home-page">
+    <div class="home-header">
+        <h1>Bienvenido</h1>
+        <p th:text="${name}">Nombre</p>
+        <p th:if="${param.logout != null}" class="authenticated">Has cerrado sesión.</p>
     </div>
 
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const token = localStorage.getItem('jwtToken');
+    <div class="home-actions">
+        <div sec:authorize="!isAuthenticated()">
+            <a th:href="@{/pets}" class="btn btn-primary">Ver catálogo de mascotas</a>
+            <a th:href="@{/login}" class="btn btn-secondary">Iniciar sesión</a>
+        </div>
 
-            if (token) {
-                // Usuario Logeado
-                document.getElementById('btnPatients').style.display = 'inline-block';
-                document.getElementById('btnAppointments').style.display = 'inline-block';
-                document.getElementById('btnPets').style.display = 'inline-block';
-                document.getElementById('btnLogout').style.display = 'inline-block';
-            } else {
-                // Usuario No Logeado
-                document.getElementById('btnLogin').style.display = 'inline-block';
-            }
-
-            document.getElementById('btnLogout').addEventListener('click', function() {
-                localStorage.removeItem('jwtToken');
-                window.location.reload();
-            });
-        });
-    </script>
+        <div sec:authorize="isAuthenticated()">
+            <a th:href="@{/patients}" class="btn btn-primary">Ver pacientes</a>
+            <a th:href="@{/appointments}" class="btn btn-primary">Ver citas</a>
+            <a th:href="@{/pets}" class="btn btn-primary">Ver mascotas (catálogo)</a>
+            <a th:href="@{/pets/new}" class="btn btn-primary">Registrar mascota</a>
+            <form th:action="@{/logout}" method="post" class="logout-inline">
+                <button type="submit" class="btn btn-secondary">Cerrar sesión</button>
+            </form>
+        </div>
+    </div>
+</div>
 </body>
 </html>

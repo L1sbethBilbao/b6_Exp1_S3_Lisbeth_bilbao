@@ -21,7 +21,7 @@ services:
       SPRING_DATASOURCE_PASSWORD: password
 
   frontend:
-    build: ./seguridadcalidad # Ajusta la ruta a tu proyecto frontend
+    build: ./front-end
     ports:
       - "8080:8080"
     depends_on:

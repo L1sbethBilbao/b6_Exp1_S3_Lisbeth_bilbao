@@ -39,8 +39,6 @@
 <script>
     document.getElementById('patientForm').addEventListener('submit', async function(event) {
         event.preventDefault();
-        const token = localStorage.getItem('jwtToken');
-        if (!token) { window.location.href = '/login'; return; }
 
         const body = {
             name: document.getElementById('name').value,
@@ -54,16 +52,15 @@
             console.log('-> Frontend: POST /api/patients body=', body);
             const response = await fetch('/api/patients', {
                 method: 'POST',
+                credentials: 'include',
                 headers: {
                     'Content-Type': 'application/json',
-                    'Authorization': 'Bearer ' + token,
                 },
                 body: JSON.stringify(body)
             });
             console.log('<- Frontend: POST /api/patients status=' + response.status);
 
             if (response.status === 401 || response.status === 403) {
-                localStorage.removeItem('jwtToken');
                 window.location.href = '/login';
                 return;
             }

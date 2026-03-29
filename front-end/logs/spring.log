@@ -3432,3 +3432,7 @@ Identify and stop the process that's listening on port 8080 or configure this ap
 2026-03-21T20:41:13.441-03:00 DEBUG 1074 --- [seguridadcalidad] [http-nio-8080-exec-3] o.s.web.servlet.DispatcherServlet        : Completed 200 OK
 2026-03-21T20:55:47.923-03:00  INFO 1074 --- [seguridadcalidad] [SpringApplicationShutdownHook] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete
 2026-03-21T20:55:47.936-03:00  INFO 1074 --- [seguridadcalidad] [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete
+2026-03-29T18:50:16.362-03:00  INFO 11944 --- [seguridadcalidad] [main] c.d.s.SeguridadcalidadApplicationTests   : Starting SeguridadcalidadApplicationTests using Java 21.0.7 with PID 11944 (started by lisbe in C:\Users\lisbe\OneDrive\Escritorio\semana3_seguridad_y_calidad\front-end)
+2026-03-29T18:50:16.362-03:00  INFO 11944 --- [seguridadcalidad] [main] c.d.s.SeguridadcalidadApplicationTests   : No active profile set, falling back to 1 default profile: "default"
+2026-03-29T18:50:18.476-03:00  INFO 11944 --- [seguridadcalidad] [main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with UserDetailsService bean with name users
+2026-03-29T18:50:19.634-03:00  INFO 11944 --- [seguridadcalidad] [main] c.d.s.SeguridadcalidadApplicationTests   : Started SeguridadcalidadApplicationTests in 3.792 seconds (process running for 5.915)
