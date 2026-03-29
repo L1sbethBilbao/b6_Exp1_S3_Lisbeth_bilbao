@@ -10,7 +10,7 @@ services:
       - "3306:3306"
 
   backend:
-    build: ./backend  # Ajusta la ruta a tu proyecto backend
+    build: ./back-end
     ports:
       - "8081:8080"
     depends_on:
