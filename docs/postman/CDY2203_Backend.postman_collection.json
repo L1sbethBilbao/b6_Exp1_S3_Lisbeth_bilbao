@@ -1,0 +1,300 @@
+{
+	"info": {
+		"_postman_id": "c8e4b2a1-9d0c-4e5f-backend-cdy2203",
+		"name": "CDY2203 - Backend API (login, pacientes, citas)",
+		"description": "Pauta ítems 1-3: ejecutar login (3 usuarios), luego pruebas con Bearer token.\n\n1. Carpeta **1-Login**: envía cada petición; si responde 200, el script guarda el JWT en la variable de colección `jwt`.\n2. Carpeta **2-Pacientes** y **3-Citas**: requieren `jwt` no vacío (haz al menos un login antes).\n3. Ajusta `patientId` y `appointmentId` en variables de colección según los IDs que devuelva tu BD.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{ "key": "baseUrl", "value": "http://localhost:8081" },
+		{ "key": "jwt", "value": "" },
+		{ "key": "patientId", "value": "1" },
+		{ "key": "appointmentId", "value": "1" }
+	],
+	"item": [
+		{
+			"name": "1-Login (ítem pauta 1)",
+			"item": [
+				{
+					"name": "Login admin",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    pm.collectionVariables.set('jwt', pm.response.text());",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"admin\",\n  \"password\": \"Admin123!\"\n}"
+						},
+						"url": "{{baseUrl}}/login"
+					}
+				},
+				{
+					"name": "Login operador1",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    pm.collectionVariables.set('jwt', pm.response.text());",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"operador1\",\n  \"password\": \"Operador123!\"\n}"
+						},
+						"url": "{{baseUrl}}/login"
+					}
+				},
+				{
+					"name": "Login operador2",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    pm.collectionVariables.set('jwt', pm.response.text());",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"operador2\",\n  \"password\": \"Operador123!\"\n}"
+						},
+						"url": "{{baseUrl}}/login"
+					}
+				}
+			]
+		},
+		{
+			"name": "2-Pacientes (ítem pauta 2 - 4 acciones)",
+			"item": [
+				{
+					"name": "GET listar pacientes",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    try {",
+									"        var arr = pm.response.json();",
+									"        if (Array.isArray(arr) && arr.length > 0 && arr[0].id != null) {",
+									"            pm.collectionVariables.set('patientId', String(arr[0].id));",
+									"        }",
+									"    } catch (e) { }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{ "key": "token", "value": "{{jwt}}", "type": "string" }]
+						},
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/patients"
+					}
+				},
+				{
+					"name": "GET paciente por id",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{ "key": "token", "value": "{{jwt}}", "type": "string" }]
+						},
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/patients/{{patientId}}"
+					}
+				},
+				{
+					"name": "POST crear paciente",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 201 || pm.response.code === 200) {",
+									"    try {",
+									"        var j = pm.response.json();",
+									"        if (j && j.id != null) { pm.collectionVariables.set('patientId', String(j.id)); }",
+									"    } catch (e) { }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{ "key": "token", "value": "{{jwt}}", "type": "string" }]
+						},
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Luna\",\n  \"species\": \"dog\",\n  \"breed\": \"Mestizo\",\n  \"age\": 4,\n  \"owner\": \"María González\"\n}"
+						},
+						"url": "{{baseUrl}}/patients"
+					}
+				},
+				{
+					"name": "PUT actualizar paciente",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{ "key": "token", "value": "{{jwt}}", "type": "string" }]
+						},
+						"method": "PUT",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Luna actualizada\",\n  \"age\": 5\n}"
+						},
+						"url": "{{baseUrl}}/patients/{{patientId}}"
+					}
+				}
+			]
+		},
+		{
+			"name": "3-Citas (ítem pauta 3 - 4 acciones)",
+			"item": [
+				{
+					"name": "GET listar citas",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    try {",
+									"        var arr = pm.response.json();",
+									"        if (Array.isArray(arr) && arr.length > 0 && arr[0].id != null) {",
+									"            pm.collectionVariables.set('appointmentId', String(arr[0].id));",
+									"        }",
+									"    } catch (e) { }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{ "key": "token", "value": "{{jwt}}", "type": "string" }]
+						},
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/appointments"
+					}
+				},
+				{
+					"name": "GET cita por id",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{ "key": "token", "value": "{{jwt}}", "type": "string" }]
+						},
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/appointments/{{appointmentId}}"
+					}
+				},
+				{
+					"name": "POST crear cita",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 201 || pm.response.code === 200) {",
+									"    try {",
+									"        var j = pm.response.json();",
+									"        if (j && j.id != null) { pm.collectionVariables.set('appointmentId', String(j.id)); }",
+									"    } catch (e) { }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{ "key": "token", "value": "{{jwt}}", "type": "string" }]
+						},
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"patientId\": {{patientId}},\n  \"date\": \"2026-04-20\",\n  \"time\": \"09:00:00\",\n  \"reason\": \"Vacuna\",\n  \"veterinarian\": \"Dra. Pérez\"\n}"
+						},
+						"url": "{{baseUrl}}/appointments"
+					}
+				},
+				{
+					"name": "PUT actualizar cita",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{ "key": "token", "value": "{{jwt}}", "type": "string" }]
+						},
+						"method": "PUT",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"patientId\": {{patientId}},\n  \"date\": \"2026-04-21\",\n  \"time\": \"11:00:00\",\n  \"reason\": \"Control post-vacuna\",\n  \"veterinarian\": \"Dra. Pérez\"\n}"
+						},
+						"url": "{{baseUrl}}/appointments/{{appointmentId}}"
+					}
+				}
+			]
+		}
+	]
+}

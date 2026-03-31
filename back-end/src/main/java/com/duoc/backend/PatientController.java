@@ -3,9 +3,11 @@ package com.duoc.backend;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -54,6 +56,55 @@ public class PatientController {
             }
         } catch (Exception e) {
             return ResponseEntity.internalServerError().build();
+        }
+    }
+
+    @PutMapping("/patients/{id}")
+    public ResponseEntity<?> updatePatient(@PathVariable Integer id, @RequestBody Patient details) {
+        try {
+            Optional<Patient> opt = patientRepository.findById(id);
+            if (opt.isEmpty()) {
+                return ResponseEntity.notFound().build();
+            }
+            Patient existing = opt.get();
+            if (details.getName() != null) {
+                existing.setName(details.getName());
+            }
+            if (details.getSpecies() != null) {
+                existing.setSpecies(details.getSpecies());
+            }
+            if (details.getBreed() != null) {
+                existing.setBreed(details.getBreed());
+            }
+            if (details.getAge() != null) {
+                existing.setAge(details.getAge());
+            }
+            if (details.getOwner() != null) {
+                existing.setOwner(details.getOwner());
+            }
+            patientRepository.save(existing);
+            return ResponseEntity.ok(existing);
+        } catch (Exception e) {
+            Map<String, String> error = new HashMap<>();
+            error.put("message", "Error al actualizar: " + e.getMessage());
+            return ResponseEntity.badRequest().body(error);
+        }
+    }
+
+    @DeleteMapping("/patients/{id}")
+    public ResponseEntity<?> deletePatient(@PathVariable Integer id) {
+        try {
+            if (patientRepository.findById(id).isEmpty()) {
+                return ResponseEntity.notFound().build();
+            }
+            patientRepository.deleteById(id);
+            Map<String, String> body = new HashMap<>();
+            body.put("message", "Paciente eliminado exitosamente");
+            return ResponseEntity.ok(body);
+        } catch (Exception e) {
+            Map<String, String> error = new HashMap<>();
+            error.put("message", "Error al eliminar: " + e.getMessage());
+            return ResponseEntity.badRequest().body(error);
         }
     }
 }

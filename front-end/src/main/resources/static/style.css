@@ -237,3 +237,30 @@ body {
   .logout-inline button {
     margin: 0;
   }
+
+  /* Sin style="" en HTML (CSP style-src sin unsafe-inline) */
+  .is-hidden {
+    display: none !important;
+  }
+
+  .form-error {
+    color: #c00;
+    margin-top: 1rem;
+  }
+
+  .hint-tight {
+    margin-top: 0.35rem;
+  }
+
+  .pets-search-form {
+    margin-bottom: 1rem;
+  }
+
+  .pets-message {
+    margin-bottom: 0.75rem;
+    color: #333;
+  }
+
+  .pets-message--error {
+    color: #c00;
+  }
